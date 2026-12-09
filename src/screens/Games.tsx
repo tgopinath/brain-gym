@@ -31,7 +31,7 @@ export function Category({ id }: { id: string }) {
       <a href={href({ name: 'games' })} className="btn-ghost self-start !px-3 !py-2 text-sm">
         <ArrowLeft size={18} /> All categories
       </a>
-      <section className={`relative overflow-hidden rounded-[2rem] bg-gradient-to-br ${cat.gradient} p-6 text-white shadow-pop sm:p-8`}>
+      <section className={`gloss relative overflow-hidden rounded-[2rem] bg-gradient-to-br ${cat.gradient} p-6 text-white shadow-pop sm:p-8`}>
         <div className="absolute -right-4 -bottom-8 text-[10rem] leading-none opacity-20 select-none" aria-hidden>
           {cat.emoji}
         </div>

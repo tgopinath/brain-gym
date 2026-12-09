@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Confetti } from '../components/Confetti'
 import { categoryById } from '../games/registry'
 import type { GameApi, GameDef } from '../games/types'
 import { celebrate } from '../lib/confetti'
@@ -65,7 +66,7 @@ export function GameShell({ game, initialLevel, daily }: { game: GameDef; initia
             <button type="button" onClick={() => history.back()} className="btn-ghost self-start !px-3 !py-2 text-sm">
               <ArrowLeft size={18} /> Back
             </button>
-            <div className={`relative overflow-hidden rounded-[2rem] bg-gradient-to-br ${cat.gradient} p-6 text-white shadow-pop sm:p-8`}>
+            <div className={`gloss relative overflow-hidden rounded-[2rem] bg-gradient-to-br ${cat.gradient} p-6 text-white shadow-pop sm:p-8`}>
               <div className="absolute -top-6 -right-4 text-[9rem] leading-none opacity-20 select-none" aria-hidden>
                 {game.emoji}
               </div>
@@ -192,7 +193,7 @@ function Countdown({ onDone }: { onDone: () => void }) {
           initial={{ scale: 0.3, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 1.8, opacity: 0 }}
-          className="font-display text-9xl font-bold text-primary"
+          className="bg-gradient-to-br from-primary via-[#6a5cff] to-secondary bg-clip-text font-display text-9xl font-bold text-transparent drop-shadow-[0_10px_18px_rgb(117_87_246/0.35)]"
         >
           {n || 'Go!'}
         </motion.div>
@@ -378,7 +379,7 @@ function PlayArea({
   return (
     <motion.section key="play" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4" aria-label={`${game.title} game`}>
       <header className="card sticky top-2 z-30 flex flex-col gap-3 px-3 py-3 sm:px-5">
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
           <button type="button" onClick={() => openMenu('exit')} className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bg hover:bg-primary-soft" aria-label="Exit game">
             <X size={22} />
           </button>
@@ -387,10 +388,11 @@ function PlayArea({
               <span aria-hidden>{game.emoji} </span>
               {game.title}
             </h1>
-            <p className="text-xs font-bold text-muted sm:text-sm">
+            <p className="truncate text-xs font-bold text-muted sm:text-sm">
               Level {level} · {levelName(level)}
             </p>
           </div>
+          <div className="order-last flex basis-full items-center justify-end gap-2 sm:order-none sm:basis-auto sm:gap-3">
           {limit ? (
             <div
               className={`flex items-center gap-1 rounded-2xl px-3 py-2 font-display text-lg font-semibold tabular-nums ${lowTime ? 'animate-pulse bg-danger/10 text-danger' : 'bg-bg'}`}
@@ -427,6 +429,7 @@ function PlayArea({
             <Lightbulb size={22} />
             <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-accent text-[11px] font-bold text-ink">{MAX_HINTS - hintsUsed}</span>
           </button>
+          </div>
           <button type="button" onClick={() => openMenu('pause')} className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bg hover:bg-primary-soft" aria-label="Pause">
             <Pause size={22} />
           </button>
@@ -484,10 +487,12 @@ function Result({ game, outcome, onRetry, onNext, daily }: { game: GameDef; outc
   const headline = r.passed ? (r.stars === 3 ? 'Brilliant!' : r.stars === 2 ? 'Great job!' : 'Level passed!') : 'Nice try!'
   return (
     <motion.section key="result" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto flex w-full max-w-xl flex-col gap-4" aria-live="polite">
+      {r.passed && <Confetti count={r.stars === 3 ? 44 : 30} />}
       <div className="card relative overflow-hidden p-6 text-center sm:p-8">
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-primary-soft to-transparent" aria-hidden />
+        {r.passed && <div className="rays pointer-events-none absolute top-[-70px] left-1/2 -ml-[130px] size-[260px] rounded-full" aria-hidden />}
         <div className="relative flex flex-col items-center gap-2">
-          <motion.div className="text-6xl" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200 }} aria-hidden>
+          <motion.div className="text-7xl drop-shadow-[0_8px_10px_rgb(76_56_180/0.25)]" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200 }} aria-hidden>
             {r.passed ? '🏆' : '💪'}
           </motion.div>
           <h1 className="text-3xl font-bold">{headline}</h1>

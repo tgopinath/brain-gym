@@ -56,7 +56,7 @@ export function Home() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-6">
       {/* Welcome */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary via-[#6a5cff] to-secondary p-6 text-white shadow-pop sm:p-8">
+      <section className="gloss relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary via-[#6a5cff] to-secondary p-6 text-white shadow-pop sm:p-8">
         <div className="pointer-events-none absolute -right-8 -bottom-10 text-[11rem] leading-none opacity-15 select-none sm:text-[14rem]" aria-hidden>
           🧠
         </div>
@@ -91,7 +91,7 @@ export function Home() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Daily challenge */}
         <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="daily-h">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -266,7 +266,7 @@ function CategoryCard({ c, played }: { c: CategoryMeta; played: number }) {
       className="card group flex h-full flex-col overflow-hidden"
       aria-label={`${c.title}: ${c.description} ${count} games.`}
     >
-      <div className={`relative grid h-32 place-items-center bg-gradient-to-br ${c.gradient}`}>
+      <div className={`gloss relative grid h-32 place-items-center bg-gradient-to-br ${c.gradient}`}>
         <div className="absolute top-3 left-3 size-16 rounded-full bg-white/15" aria-hidden />
         <div className="absolute right-6 bottom-2 size-10 rounded-full bg-white/15" aria-hidden />
         <motion.span className="relative text-6xl drop-shadow-lg" whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }} aria-hidden>
