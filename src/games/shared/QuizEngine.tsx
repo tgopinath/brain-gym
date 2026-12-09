@@ -153,8 +153,8 @@ export function createQuizGame(gameKey: string, cfg: QuizConfig) {
                     onClick={() => choose(o.id)}
                     disabled={!!picked}
                     aria-label={`${o.aria}${state === 'right' ? ', correct answer' : state === 'wrong' ? ', wrong' : ''}`}
-                    className={`tile relative flex items-center justify-center gap-2 p-3 text-lg sm:text-xl ${
-                      q.big ? 'aspect-square text-3xl sm:text-4xl' : 'min-h-16'
+                    className={`tile relative flex items-center justify-center gap-2 p-3 ${
+                      q.big ? 'aspect-square text-4xl sm:text-5xl' : 'min-h-16 text-lg sm:text-xl'
                     } ${state === 'right' ? '!border-success bg-success/10' : ''} ${
                       state === 'wrong' ? 'animate-shake !border-danger bg-danger/10' : ''
                     } ${state === 'dim' ? 'opacity-50' : ''}`}

@@ -23,6 +23,7 @@
 }
 
 html {
+  overflow-x: clip;
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -35,9 +36,22 @@ body {
   background:
     radial-gradient(1200px 500px at 10% -10%, #e4ddff 0%, transparent 60%),
     radial-gradient(900px 400px at 110% 0%, #dbeaff 0%, transparent 55%),
+    radial-gradient(700px 500px at 50% 120%, #ffe9d6 0%, transparent 60%),
     var(--color-bg);
   background-attachment: fixed;
 }
+/* Illustrated ground: a faint scatter of playful shapes (dots, rings, plus signs, squiggles) behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='28' cy='34' r='7' stroke='%23c9bdff'/%3E%3Cpath d='M170 26v16M162 34h16' stroke='%23ffc58a'/%3E%3Ccircle cx='120' cy='96' r='3.5' fill='%23a9d3ff' stroke='none'/%3E%3Cpath d='M30 150q10-12 20 0t20 0' stroke='%23b4ecd6'/%3E%3Crect x='160' y='150' width='14' height='14' rx='4' transform='rotate(18 167 157)' stroke='%23ffb3c8'/%3E%3Ccircle cx='96' cy='196' r='3' fill='%23d6ccff' stroke='none'/%3E%3Ccircle cx='205' cy='96' r='2.5' fill='%23ffd28f' stroke='none'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+html:is(.k-android, .k-ios) body::before { display: none; }
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
@@ -69,28 +83,37 @@ h1, h2, h3, h4, .font-display {
 }
 
 @utility card {
-  @apply bg-card rounded-3xl shadow-soft border border-line/60;
+  @apply bg-card rounded-3xl border border-line/60;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fdfcff 60%, #f9f7ff 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(76 56 180 / 0.06), var(--shadow-soft);
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-bold transition
     active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none select-none;
 }
 @utility btn-primary {
-  @apply btn bg-primary text-white shadow-[0_6px_0_0_#5a3fe0] hover:brightness-110 active:shadow-[0_2px_0_0_#5a3fe0] active:translate-y-[3px];
+  @apply btn bg-primary text-white shadow-[inset_0_2px_0_0_rgb(255_255_255/0.28),0_6px_0_0_#5a3fe0,0_12px_20px_-8px_rgb(90_63_224/0.55)] hover:brightness-110 active:shadow-[inset_0_2px_0_0_rgb(255_255_255/0.2),0_2px_0_0_#5a3fe0] active:translate-y-[3px];
+  background-image: linear-gradient(180deg, #8a70ff 0%, #7557f6 55%, #6a4cf0 100%);
+  text-shadow: 0 1px 0 rgb(40 20 120 / 0.25);
 }
 @utility btn-accent {
-  @apply btn bg-accent text-ink shadow-[0_6px_0_0_#e08a20] hover:brightness-105 active:shadow-[0_2px_0_0_#e08a20] active:translate-y-[3px];
+  @apply btn bg-accent text-ink shadow-[inset_0_2px_0_0_rgb(255_255_255/0.45),0_6px_0_0_#e08a20,0_12px_20px_-8px_rgb(224_138_32/0.55)] hover:brightness-105 active:shadow-[inset_0_2px_0_0_rgb(255_255_255/0.35),0_2px_0_0_#e08a20] active:translate-y-[3px];
+  background-image: linear-gradient(180deg, #ffc46e 0%, #ffaa45 60%, #ff9f38 100%);
 }
 @utility btn-ghost {
-  @apply btn bg-white text-ink border border-line hover:border-primary/40 hover:bg-primary-soft;
+  @apply btn bg-white text-ink border border-line shadow-[0_3px_0_0_#e7e4f5] hover:border-primary/40 hover:bg-primary-soft active:translate-y-[2px] active:shadow-[0_1px_0_0_#e7e4f5];
 }
 @utility chip {
   @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold;
 }
 @utility tile {
   @apply rounded-2xl bg-white border-2 border-line font-display font-semibold text-ink
-    transition hover:border-primary hover:-translate-y-0.5 hover:shadow-soft active:scale-95
+    transition hover:border-primary hover:-translate-y-0.5 active:scale-95
     disabled:pointer-events-none;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.35) 0%, rgb(255 255 255 / 0) 50%, rgb(117 87 246 / 0.04) 100%);
+  box-shadow: inset 0 -3px 0 0 rgb(117 87 246 / 0.07), 0 4px 0 0 #e7e4f5, 0 8px 16px -10px rgb(76 56 180 / 0.25);
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-duration: 220ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -118,6 +141,55 @@ h1, h2, h3, h4, .font-display {
   100% { transform: scale(1); }
 }
 .animate-pop { animation: pop 0.35s ease-out both; }
+
+/* ---------- Polish: springy presses, answer feedback, rewards ---------- */
+.tile:active:not(:disabled) { box-shadow: inset 0 -2px 0 0 rgb(117 87 246 / 0.07), 0 1px 0 0 #e7e4f5; transform: translateY(3px) scale(0.97); transition-duration: 60ms; }
+/* a right answer pops and glows; a wrong one already shakes (.animate-shake) */
+.tile.\!border-success { animation: correct-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 0 0 4px rgb(53 201 139 / 0.18), 0 4px 0 0 #9fe3c4, 0 10px 22px -10px rgb(53 201 139 / 0.6); }
+.tile.\!border-danger { box-shadow: 0 0 0 4px rgb(240 80 110 / 0.14), 0 4px 0 0 #f7b3c1; }
+@keyframes correct-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08) rotate(-2deg); }
+  70% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+/* glossy highlight on the big gradient banners (category headers, hero) */
+.gloss { position: relative; isolation: isolate; }
+.gloss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0) 45%), radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.18), transparent 60%);
+  z-index: -1;
+}
+/* confetti on a passed level (src/components/Confetti.tsx) */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
+.confetti i {
+  position: absolute;
+  top: -18px;
+  width: 9px;
+  height: 14px;
+  border-radius: 3px;
+  will-change: transform;
+  animation: confetti-fall var(--t, 2.4s) cubic-bezier(0.25, 0.6, 0.4, 1) var(--d, 0s) forwards;
+}
+.confetti i:nth-child(3n) { width: 10px; height: 10px; border-radius: 50%; }
+@keyframes confetti-fall { to { transform: translate(var(--x, 0), 105vh) rotate(var(--r, 540deg)); } }
+/* slow sunburst behind the result trophy */
+.rays {
+  background: repeating-conic-gradient(from 0deg, rgb(117 87 246 / 0.12) 0 12deg, transparent 12deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%);
+  mask: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: rays-spin 24s linear infinite;
+}
+@keyframes rays-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .rays { animation: none; }
+}
+.reduce-motion .confetti { display: none; }
 
 /* ---------- Phone apps (src/lib/native.ts) ----------
    html.k-android = Android app (Material 3 bars from the Kolam M3 kit); html.k-ios = iPhone app (HIG bars from the
