@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { AppNotification, GameResult, Profile, ProfileData, ProgressState, Settings } from '../types'
 import { storage } from '../lib/storage'
 import { scoreOutcome, type RawOutcome } from '../lib/scoring'
@@ -9,6 +9,7 @@ import { newlyEarned, type AchievementDef } from '../lib/achievements'
 import { DAILY_BONUS, dailyChallenges, type Mission } from '../lib/daily'
 import { gameById } from '../games/registry'
 import { setMusic, setSound } from '../lib/sound'
+import { btCheck, btLoad, btSave, mergeSnapshot, type AccountSnapshot } from '../lib/baniantree'
 
 export const DEFAULT_SETTINGS: Settings = { sound: true, volume: 0.6, music: false, reducedMotion: false, highContrast: false }
 
@@ -91,6 +92,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [settings.music])
 
   const active = profiles.find((p) => p.profile.id === activeId) ?? null
+
+  // Baniantree account (src/lib/baniantree.ts): one profile per session is linked to the player's account.
+  const [bt, setBt] = useState<{ embedded: boolean; data: AccountSnapshot | null } | null>(null)
+  const btLinked = useRef<string | null>(null)
+  useEffect(() => {
+    let off = false
+    void btLoad().then((r) => {
+      if (!off) setBt(r)
+    })
+    return () => {
+      off = true
+    }
+  }, [])
+  useEffect(() => {
+    if (!bt?.embedded || !activeId || btLinked.current) return
+    btLinked.current = activeId
+    const d = bt.data
+    if (d) setProfiles((ps) => ps.map((x) => (x.profile.id === activeId ? { ...x, progress: mergeSnapshot(x.progress, d) } : x)))
+  }, [bt, activeId])
+  useEffect(() => {
+    if (!active) return
+    if (bt?.embedded && btLinked.current !== active.profile.id) return
+    btCheck(active.progress)
+    if (bt?.embedded) btSave(active.progress)
+  }, [active, bt])
 
   const patchActive = useCallback(
     (fn: (d: ProfileData) => ProfileData) => {
