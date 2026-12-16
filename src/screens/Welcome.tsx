@@ -26,9 +26,9 @@ export function Welcome() {
           <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">Have a blast doing it.</span>
         </h1>
         <p className="max-w-lg text-lg text-muted">
-          {GAMES.length} playful mini-games for memory, focus, logic, patterns, numbers, spatial skills and speed – with levels that grow with you.
+          {GAMES.length} playful mini-games for memory, focus, logic, patterns, numbers, words, spatial skills and speed – with levels that grow with you.
         </p>
-        <ul className="grid max-w-lg grid-cols-4 gap-3" aria-label="Game categories">
+        <ul className="grid max-w-lg grid-cols-3 gap-3 sm:grid-cols-5" aria-label="Game categories">
           {CATEGORIES.map((c, i) => (
             <motion.li
               key={c.id}

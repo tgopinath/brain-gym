@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { ArrowLeft, Lock, Play } from 'lucide-react'
 import { Bar, Stars } from '../components/ui'
-import { categoryById, gamesIn } from '../games/registry'
+import { CATEGORIES, GAMES, categoryById, gamesIn } from '../games/registry'
 import { MAX_LEVEL, levelName } from '../lib/difficulty'
 import { href } from '../lib/router'
 import type { CategoryId } from '../types'
@@ -13,7 +13,7 @@ export function Games() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6">
       <div>
         <h1 className="text-3xl font-bold">Choose your workout</h1>
-        <p className="text-muted">Eight training zones, each with several games and ten levels.</p>
+        <p className="text-muted">{CATEGORIES.length === 9 ? 'Nine' : CATEGORIES.length} training zones, {GAMES.length} games, ten levels each.</p>
       </div>
       <CategoryGrid />
     </div>

@@ -47,7 +47,7 @@ export function missions(p: ProgressState): Mission[] {
     { id: `d-star-${today}`, title: 'Earn 3 stars in a game', icon: '⭐', goal: 1, value: todays.some((r) => r.stars === 3) ? 1 : 0, reward: 20, scope: 'daily' },
     { id: `d-xp-${today}`, title: 'Earn 250 XP today', icon: '✨', goal: 250, value: todays.reduce((a, r) => a + r.xp, 0), reward: 20, scope: 'daily' },
     { id: `w-play20-${wk}`, title: 'Play 20 games this week', icon: '🏋️', goal: 20, value: week.length, reward: 60, scope: 'weekly' },
-    { id: `w-cats-${wk}`, title: 'Train every category this week', icon: '🌈', goal: 8, value: new Set(week.map((r) => r.category)).size, reward: 80, scope: 'weekly' },
+    { id: `w-cats-${wk}`, title: 'Train every category this week', icon: '🌈', goal: CATEGORIES.length, value: new Set(week.map((r) => r.category)).size, reward: 80, scope: 'weekly' },
     { id: `w-pass-${wk}`, title: 'Pass 10 levels this week', icon: '🏅', goal: 10, value: week.filter((r) => r.passed).length, reward: 70, scope: 'weekly' },
   ]
 }

@@ -35,7 +35,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   const streak = computeStreak(progress.playedDays)
   const lvl = playerLevelFromXp(progress.xp)
   const unread = progress.notifications.filter((n) => !n.read).length
-  const playing = route.name === 'play'
+  const playing = route.name === 'play' || route.name === 'baseline'
   useEffect(() => {
     // The phone apps' native app bar has a Notifications button (src/lib/native.ts).
     const open = () => setNotifOpen(true)

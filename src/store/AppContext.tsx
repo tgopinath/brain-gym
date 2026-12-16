@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { AppNotification, GameResult, Profile, ProfileData, ProgressState, Settings } from '../types'
+import type { AppNotification, Baseline, GameResult, Profile, ProfileData, ProgressState, Settings } from '../types'
 import { storage } from '../lib/storage'
 import { scoreOutcome, type RawOutcome } from '../lib/scoring'
 import { dateKey } from '../lib/dates'
@@ -7,11 +7,12 @@ import { uid } from '../lib/random'
 import { MAX_LEVEL, playerLevelFromXp } from '../lib/difficulty'
 import { newlyEarned, type AchievementDef } from '../lib/achievements'
 import { DAILY_BONUS, dailyChallenges, type Mission } from '../lib/daily'
-import { gameById } from '../games/registry'
+import { GAMES, gameById } from '../games/registry'
+import { applyBaseline } from '../lib/baseline'
 import { setMusic, setSound } from '../lib/sound'
 import { btCheck, btLoad, btSave, mergeSnapshot, type AccountSnapshot } from '../lib/baniantree'
 
-export const DEFAULT_SETTINGS: Settings = { sound: true, volume: 0.6, music: false, reducedMotion: false, highContrast: false }
+export const DEFAULT_SETTINGS: Settings = { sound: true, volume: 0.6, music: false, reducedMotion: false, highContrast: false, adaptive: true }
 
 const emptyProgress = (): ProgressState => ({
   xp: 0,
@@ -58,6 +59,9 @@ interface Ctx {
   updateSettings: (patch: Partial<Settings>) => void
   recordResult: (input: RecordInput) => RecordOutcome
   claimMission: (m: Mission) => void
+  /** Store a finished fit test and raise starting levels. */
+  completeBaseline: (b: Baseline) => void
+  skipBaseline: () => void
   markAllRead: () => void
   resetProgress: () => void
 }
@@ -131,6 +135,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     progress.notifications.push(note(`Welcome, ${p.name}!`, 'Your brain gym is ready. Start with today’s daily challenge.', '👋'))
     setProfiles((ps) => [...ps, { profile, progress }])
     setActiveId(profile.id)
+    // First run: offer the 5-game fit test before anything else (it can be skipped).
+    window.location.hash = '#/baseline'
   }, [])
 
   const updateProfile = useCallback((patch: Partial<Profile>) => patchActive((d) => ({ ...d, profile: { ...d.profile, ...patch } })), [patchActive])
@@ -240,6 +246,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [patchActive],
   )
 
+  const completeBaseline = useCallback(
+    (b: Baseline) =>
+      patchActive((d) => {
+        const p = applyBaseline(d.progress, b, (skill) => GAMES.filter((g) => g.skill === skill).map((g) => g.id))
+        return { ...d, progress: { ...p, notifications: [note('Fit test done!', 'Your skill profile is ready and your starting levels are set.', '📋'), ...p.notifications].slice(0, 60) } }
+      }),
+    [patchActive],
+  )
+
+  const skipBaseline = useCallback(() => patchActive((d) => ({ ...d, progress: { ...d.progress, baselineSkipped: true } })), [patchActive])
+
   const markAllRead = useCallback(
     () => patchActive((d) => ({ ...d, progress: { ...d.progress, notifications: d.progress.notifications.map((n) => ({ ...n, read: true })) } })),
     [patchActive],
@@ -259,10 +276,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       updateSettings,
       recordResult,
       claimMission,
+      completeBaseline,
+      skipBaseline,
       markAllRead,
       resetProgress,
     }),
-    [profiles, active, settings, createProfile, updateProfile, deleteProfile, updateSettings, recordResult, claimMission, markAllRead, resetProgress],
+    [profiles, active, settings, createProfile, updateProfile, deleteProfile, updateSettings, recordResult, claimMission, completeBaseline, skipBaseline, markAllRead, resetProgress],
   )
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>

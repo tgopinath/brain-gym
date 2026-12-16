@@ -10,7 +10,12 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Share2,
   Sparkles,
+  Swords,
+  TrendingDown,
+  TrendingUp,
+  Equal,
   Target,
   Timer,
   Trophy,
@@ -20,6 +25,9 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Confetti } from '../components/Confetti'
 import { categoryById } from '../games/registry'
+import { advise, formFor, startLevel, type Advice } from '../lib/adaptive'
+import { challengeLink, shareCard, shareLink, type ShareResult } from '../lib/share'
+import { perf } from '../lib/stats'
 import type { GameApi, GameDef } from '../games/types'
 import { celebrate } from '../lib/confetti'
 import { dailySeed } from '../lib/daily'
@@ -34,24 +42,39 @@ import { Bar, Stars } from '../components/ui'
 type Phase = 'intro' | 'countdown' | 'playing' | 'result'
 const MAX_HINTS = 3
 
-export function GameShell({ game, initialLevel, daily }: { game: GameDef; initialLevel?: number; daily: boolean }) {
+export interface ChallengeInfo {
+  seed: number
+  vs: number
+  by: string
+}
+
+export function GameShell({ game, initialLevel, daily, challenge }: { game: GameDef; initialLevel?: number; daily: boolean; challenge?: ChallengeInfo }) {
   const { profile, progress } = useActive()
-  const { recordResult } = useApp()
+  const { recordResult, settings } = useApp()
   const unlocked = progress.unlocked[game.id] ?? 1
-  const [level, setLevel] = useState(Math.min(initialLevel ?? unlocked, unlocked))
+  // Adaptive difficulty picks the opening level from recent form (src/lib/adaptive.ts); daily and challenge games are fixed.
+  const adaptive = settings.adaptive && !daily && !challenge
+  const [level, setLevel] = useState(() => {
+    if (challenge) return Math.max(1, Math.min(MAX_LEVEL, initialLevel ?? 1))
+    if (initialLevel) return Math.min(initialLevel, unlocked)
+    return adaptive ? startLevel(progress.history, game.id, unlocked).level : unlocked
+  })
   const [phase, setPhase] = useState<Phase>('intro')
   const [session, setSession] = useState(0)
   const [outcome, setOutcome] = useState<RecordOutcome | null>(null)
+  const [advice, setAdvice] = useState<Advice | null>(null)
   const [seed, setSeed] = useState(0)
   const cat = categoryById(game.category)
   const diff = useMemo(() => getDifficulty(level, profile.ageGroup, profile.difficulty), [level, profile.ageGroup, profile.difficulty])
+  const form = formFor(progress.history, game.id)
 
   const start = (lv = level) => {
     setLevel(lv)
     setOutcome(null)
+    setAdvice(null)
     setSession((s) => s + 1)
-    // Daily games use the same puzzle all day; everything else is freshly randomised.
-    setSeed(daily ? dailySeed(profile.id, game.id) : Math.floor(Math.random() * 2 ** 31))
+    // Daily games use the same puzzle all day, a friend's challenge replays their puzzle; everything else is freshly randomised.
+    setSeed(challenge ? challenge.seed : daily ? dailySeed(profile.id, game.id) : Math.floor(Math.random() * 2 ** 31))
     setPhase('countdown')
   }
 
@@ -78,6 +101,15 @@ export function GameShell({ game, initialLevel, daily }: { game: GameDef; initia
               <p className="mt-2 max-w-md text-white/90">{game.blurb}</p>
             </div>
 
+            {challenge && (
+              <div className="card flex items-center gap-3 border-2 border-accent/60 p-4" role="note">
+                <Swords size={28} className="shrink-0 text-[#b26a00]" aria-hidden />
+                <p className="font-bold">
+                  {challenge.by} scored {challenge.vs} on level {level}. Same puzzle, same level: can you beat it?
+                </p>
+              </div>
+            )}
+
             <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
               <div className="card p-5 sm:p-6">
                 <h2 className="mb-3 text-lg font-semibold">How to play</h2>
@@ -101,10 +133,16 @@ export function GameShell({ game, initialLevel, daily }: { game: GameDef; initia
                     Level {level} · {levelName(level)}
                     {best !== undefined && ` · Best ${best}`}
                   </p>
+                  {adaptive && (
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-bold text-primary">
+                      <Sparkles size={14} aria-hidden /> Auto level on
+                      {form.accuracy !== null && <span className="text-muted">· recent form {Math.round(form.accuracy * 100)}% over {form.recent.length} game{form.recent.length > 1 ? 's' : ''}</span>}
+                    </p>
+                  )}
                 </div>
                 <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Level">
                   {Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).map((lv) => {
-                    const locked = lv > unlocked || (daily && lv !== level)
+                    const locked = challenge ? lv !== level : lv > unlocked || (daily && lv !== level)
                     return (
                       <button
                         key={lv}
@@ -118,7 +156,7 @@ export function GameShell({ game, initialLevel, daily }: { game: GameDef; initia
                           lv === level ? 'border-primary bg-primary text-white' : locked ? 'border-line bg-bg text-muted/60' : 'border-line bg-white hover:border-primary'
                         }`}
                       >
-                        {locked && lv > unlocked ? <Lock size={16} /> : lv}
+                        {locked && lv > unlocked && !challenge ? <Lock size={16} /> : lv}
                       </button>
                     )
                   })}
@@ -150,6 +188,7 @@ export function GameShell({ game, initialLevel, daily }: { game: GameDef; initia
             onFinish={(o) => {
               const res = recordResult({ ...o, gameId: game.id, level, daily })
               setOutcome(res)
+              if (adaptive) setAdvice(advise([...progress.history, res.result], game.id, level, res.unlockedLevel ?? unlocked))
               setPhase('result')
               if (res.result.passed) {
                 play('win')
@@ -167,6 +206,11 @@ export function GameShell({ game, initialLevel, daily }: { game: GameDef; initia
             onRetry={() => start()}
             onNext={outcome.unlockedLevel || (outcome.result.passed && level < unlocked) ? () => start(Math.min(level + 1, MAX_LEVEL)) : undefined}
             daily={daily}
+            advice={advice}
+            onAdvice={advice ? () => start(advice.level) : undefined}
+            challenge={challenge}
+            seed={seed}
+            player={{ name: profile.name, avatar: profile.avatar }}
           />
         )}
       </AnimatePresence>
@@ -174,7 +218,7 @@ export function GameShell({ game, initialLevel, daily }: { game: GameDef; initia
   )
 }
 
-function Countdown({ onDone }: { onDone: () => void }) {
+export function Countdown({ onDone }: { onDone: () => void }) {
   const [n, setN] = useState(3)
   useEffect(() => {
     if (n === 0) {
@@ -208,7 +252,7 @@ interface PlayOutcome {
   targets: number
 }
 
-function PlayArea({
+export function PlayArea({
   game,
   level,
   diff,
@@ -481,8 +525,56 @@ function PlayArea({
   )
 }
 
-function Result({ game, outcome, onRetry, onNext, daily }: { game: GameDef; outcome: RecordOutcome; onRetry: () => void; onNext?: () => void; daily: boolean }) {
+function Result({
+  game,
+  outcome,
+  onRetry,
+  onNext,
+  daily,
+  advice,
+  onAdvice,
+  challenge,
+  seed,
+  player,
+}: {
+  game: GameDef
+  outcome: RecordOutcome
+  onRetry: () => void
+  onNext?: () => void
+  daily: boolean
+  advice: Advice | null
+  onAdvice?: () => void
+  challenge?: ChallengeInfo
+  seed: number
+  player: { name: string; avatar: string }
+}) {
   const r = outcome.result
+  const [shareMsg, setShareMsg] = useState<string | null>(null)
+  const say = (res: ShareResult, what: string) =>
+    setShareMsg(res === 'shared' ? null : res === 'downloaded' ? 'Score card saved as an image.' : res === 'copied' ? `${what} link copied. Paste it to a friend!` : res === 'failed' ? 'Sharing isn’t available here.' : null)
+  const shareScore = async () =>
+    say(
+      await shareCard(
+        {
+          title: `${game.title} · Level ${r.level}`,
+          subtitle: new Date(r.at).toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }),
+          avatar: player.avatar,
+          name: player.name,
+          big: { value: String(r.score), label: 'Score' },
+          bars: [
+            { label: 'Accuracy', value: Math.round(r.accuracy * 100), color: '#35C98B' },
+            { label: 'Stars', value: Math.round((r.stars / 3) * 100), color: '#FFAA45' },
+            { label: 'Game score', value: perf(r), color: '#7557F6' },
+          ],
+          footer: 'Can you beat me? Play Brain Gym',
+        },
+        `I scored ${r.score} in ${game.title} (level ${r.level}) on Brain Gym!`,
+        challengeLink(game.id, { seed, level: r.level, score: r.score, by: player.name }),
+      ),
+      'Score',
+    )
+  const challengeFriend = async () =>
+    say(await shareLink(`I scored ${r.score} in ${game.title} on Brain Gym. Same puzzle, same level: can you beat me?`, challengeLink(game.id, { seed, level: r.level, score: r.score, by: player.name })), 'Challenge')
   const needed = Math.round(passAccuracy(r.level) * 100)
   const headline = r.passed ? (r.stars === 3 ? 'Brilliant!' : r.stars === 2 ? 'Great job!' : 'Level passed!') : 'Nice try!'
   return (
@@ -531,6 +623,30 @@ function Result({ game, outcome, onRetry, onNext, daily }: { game: GameDef; outc
         </div>
       </div>
 
+      {challenge && (
+        <div className={`card flex items-center gap-3 p-4 font-bold ${r.score > challenge.vs ? 'border-2 border-success/50' : ''}`} role="status">
+          <Swords size={24} className="shrink-0 text-[#b26a00]" aria-hidden />
+          {r.score > challenge.vs ? `You beat ${challenge.by}: ${r.score} vs ${challenge.vs}! Send the challenge back.` : r.score === challenge.vs ? `A tie with ${challenge.by} at ${r.score}!` : `${challenge.by} still leads: ${challenge.vs} vs your ${r.score}. Play again?`}
+        </div>
+      )}
+
+      {advice && (
+        <div className="card flex items-center gap-3 p-4" role="status">
+          <span
+            className={`grid size-10 shrink-0 place-items-center rounded-2xl ${advice.dir === 'up' ? 'bg-success/15 text-[#1d8a5c]' : advice.dir === 'down' ? 'bg-accent/20 text-[#8a5200]' : 'bg-primary-soft text-primary'}`}
+            aria-hidden
+          >
+            {advice.dir === 'up' ? <TrendingUp size={22} /> : advice.dir === 'down' ? <TrendingDown size={22} /> : <Equal size={22} />}
+          </span>
+          <div className="min-w-0">
+            <p className="font-bold">
+              Auto level: next round {advice.dir === 'same' ? 'stays at' : 'moves to'} level {advice.level}
+            </p>
+            <p className="text-sm text-muted">{advice.reason}</p>
+          </div>
+        </div>
+      )}
+
       {(outcome.unlockedLevel || outcome.playerLevelUp || outcome.dailyBonus || outcome.newAchievements.length > 0) && (
         <div className="card flex flex-col gap-2 p-4">
           {outcome.unlockedLevel && <Reward icon="🔓" text={`Level ${outcome.unlockedLevel} unlocked – ${levelName(outcome.unlockedLevel)}!`} />}
@@ -542,11 +658,33 @@ function Result({ game, outcome, onRetry, onNext, daily }: { game: GameDef; outc
         </div>
       )}
 
+      <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="btn-ghost !py-2.5 text-sm" onClick={() => void shareScore()}>
+            <Share2 size={16} /> Share score
+          </button>
+          <button type="button" className="btn-ghost !py-2.5 text-sm" onClick={() => void challengeFriend()}>
+            <Swords size={16} /> Challenge
+          </button>
+        </div>
+        {shareMsg && (
+          <p className="text-center text-sm font-bold text-muted" role="status">
+            {shareMsg}
+          </p>
+        )}
+      </div>
+
       <div className="flex flex-col gap-3 sm:flex-row">
-        <button type="button" className="btn-ghost flex-1" onClick={onRetry}>
-          <RotateCcw size={18} /> Play again
-        </button>
-        {onNext && !daily ? (
+        {!(onAdvice && advice?.dir === 'same') && (
+          <button type="button" className="btn-ghost flex-1" onClick={onRetry}>
+            <RotateCcw size={18} /> Play again
+          </button>
+        )}
+        {onAdvice && !daily ? (
+          <button type="button" className="btn-primary flex-1" onClick={onAdvice} autoFocus>
+            {advice!.dir === 'same' ? 'Play again' : 'Next round'} · Lv {advice!.level} <ArrowRight size={18} />
+          </button>
+        ) : onNext && !daily ? (
           <button type="button" className="btn-primary flex-1" onClick={onNext} autoFocus>
             Next level <ArrowRight size={18} />
           </button>

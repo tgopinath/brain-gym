@@ -8,6 +8,7 @@ import { numberGames } from './number'
 import { spatialGames } from './spatial'
 import { speedGames } from './speed'
 import { puzzleGames } from './puzzle'
+import { languageGames } from './language'
 
 export interface CategoryMeta {
   id: CategoryId
@@ -29,6 +30,7 @@ export const CATEGORIES: CategoryMeta[] = [
   { id: 'number', title: 'Number Ninja', emoji: '🥷', tagline: 'Mental maths', description: 'Quick sums, number tiles, comparisons and arithmetic races.', gradient: 'from-[#FFC24D] to-[#FF9A3D]', color: '#FF9A3D', difficulty: 2 },
   { id: 'spatial', title: 'Spatial Genius', emoji: '🧊', tagline: 'See in space', description: 'Rotate shapes, match shadows, mirror patterns and build blocks.', gradient: 'from-[#B57CFF] to-[#FF6FCF]', color: '#C85CE8', difficulty: 3 },
   { id: 'speed', title: 'Speed Challenge', emoji: '⚡', tagline: 'Think fast', description: 'Reaction tests, rapid spotting, colour words and quick decisions.', gradient: 'from-[#FFD93D] to-[#FFAA45]', color: '#F5A623', difficulty: 2 },
+  { id: 'language', title: 'Word Wizard', emoji: '📚', tagline: 'Play with words', description: 'Synonyms, opposites, rhymes, word chains, spelling and odd words out.', gradient: 'from-[#34C9E8] to-[#2FB37A]', color: '#23A88A', difficulty: 2 },
   { id: 'puzzle', title: 'Puzzle World', emoji: '🧩', tagline: 'Mix it all', description: 'Jigsaws, sudoku, sliding tiles, mazes, words and tangrams.', gradient: 'from-[#5B8CFF] to-[#7557F6]', color: '#5B6CFF', difficulty: 3 },
 ]
 
@@ -41,6 +43,7 @@ export const GAMES: GameDef[] = [
   ...spatialGames,
   ...speedGames,
   ...puzzleGames,
+  ...languageGames,
 ]
 
 export const SKILLS: { id: SkillId; label: string; color: string; emoji: string }[] = [
@@ -50,6 +53,7 @@ export const SKILLS: { id: SkillId; label: string; color: string; emoji: string 
   { id: 'pattern', label: 'Pattern', color: '#3898FF', emoji: '🔍' },
   { id: 'spatial', label: 'Spatial', color: '#C85CE8', emoji: '🧊' },
   { id: 'speed', label: 'Speed', color: '#F5A623', emoji: '⚡' },
+  { id: 'language', label: 'Language', color: '#23A88A', emoji: '📚' },
 ]
 
 export const gameById = (id: string) => GAMES.find((g) => g.id === id)

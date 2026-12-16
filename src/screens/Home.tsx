@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Check, Clock, Coins, Flame, Play, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Clock, Coins, Compass, Flame, Play, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
 import { Bar, ProgressRing, SectionTitle } from '../components/ui'
@@ -11,6 +11,8 @@ import { levelName, playerLevelFromXp } from '../lib/difficulty'
 import { href } from '../lib/router'
 import { brainScore, perf, skillScores } from '../lib/stats'
 import { useActive } from '../store/AppContext'
+import { coachPlan } from '../lib/coach'
+import { BaselineCta } from './Baseline'
 import type { CategoryMeta } from '../games/registry'
 
 const MESSAGES = [
@@ -90,6 +92,10 @@ export function Home() {
           )}
         </div>
       </section>
+
+      {!progress.baseline && <BaselineCta />}
+
+      <CoachCard />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Daily challenge */}
@@ -185,7 +191,7 @@ export function Home() {
               )}
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7 lg:grid-cols-4 xl:grid-cols-7">
             {SKILLS.map((s) => (
               <div key={s.id} className="flex flex-col items-center gap-1 rounded-2xl bg-bg p-2">
                 <ProgressRing value={scores[s.id]} size={56} stroke={6} color={s.color} label={`${s.label}: ${scores[s.id] ?? 'no data'}`}>
@@ -240,6 +246,69 @@ export function Home() {
         <CategoryGrid />
       </section>
     </div>
+  )
+}
+
+/** Personal coach: today's 3-game plan for the weakest skills, plus one tip (src/lib/coach.ts). */
+function CoachCard() {
+  const { profile, progress } = useActive()
+  const plan = coachPlan(profile.id, progress)
+  const done = plan.items.filter((i) => i.done).length
+  return (
+    <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="coach-h">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="coach-h" className="flex items-center gap-2 text-xl font-semibold">
+          <Compass size={22} className="text-primary" aria-hidden /> Your coach’s plan
+        </h2>
+        <span className="chip bg-bg py-1.5 text-sm">{done}/3 done today</span>
+      </div>
+      <p className="text-sm text-muted">
+        Three games for your {plan.items.length === 3 ? 'three lowest' : 'lowest'} skills today: <strong className="text-ink">{plan.items.map((i) => i.skill.label).join(', ')}</strong>.
+      </p>
+      <ul className="grid gap-2 sm:grid-cols-3">
+        {plan.items.map((it) => {
+          const cat = CATEGORIES.find((c) => c.id === it.game.category)!
+          return (
+            <li key={it.game.id}>
+              <a
+                href={href({ name: 'play', id: it.game.id, level: it.level })}
+                className={`group flex h-full items-center gap-3 rounded-2xl border-2 p-3 transition ${it.done ? 'border-success/40 bg-success/5' : 'border-line hover:border-primary hover:bg-primary-soft/40'}`}
+              >
+                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${cat.gradient} text-2xl`} aria-hidden>
+                  {it.game.emoji}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold">{it.game.title}</span>
+                  <span className="block text-sm text-muted">
+                    {it.skill.emoji} {it.skill.label} · Lv {it.level}
+                  </span>
+                </span>
+                {it.done ? (
+                  <span className="chip bg-success text-white" aria-label="Done">
+                    <Check size={14} />
+                  </span>
+                ) : (
+                  <span className="chip bg-primary text-white group-hover:brightness-110" aria-label="Play">
+                    <Play size={12} className="fill-white" />
+                  </span>
+                )}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="flex gap-3 rounded-2xl bg-primary-soft/60 p-3">
+        <span className="text-2xl" aria-hidden>
+          💡
+        </span>
+        <p className="text-sm">
+          <strong>{plan.tip.title}.</strong> {plan.tip.body}
+        </p>
+      </div>
+      <a href={href({ name: 'report' })} className="flex items-center gap-1 self-end text-sm font-bold text-primary hover:underline">
+        Weekly report <ArrowRight size={14} />
+      </a>
+    </section>
   )
 }
 

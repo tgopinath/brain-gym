@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react'
+import { ArrowRight, CalendarRange, ClipboardList, Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Area, AreaChart, CartesianGrid, PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Empty, SectionTitle } from '../components/ui'
@@ -8,6 +8,8 @@ import { levelName, playerLevelFromXp } from '../lib/difficulty'
 import { href } from '../lib/router'
 import { perf, skillOf, skillScores, totals } from '../lib/stats'
 import { useActive } from '../store/AppContext'
+import { profileScores } from '../lib/baseline'
+import { SkillProfile } from './Baseline'
 import type { GameResult, SkillId } from '../types'
 
 type Range = 'day' | 'week' | 'month'
@@ -83,6 +85,36 @@ export function Stats() {
           not a scientifically validated measure of intelligence or cognitive ability.
         </p>
       </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <a href={href({ name: 'report' })} className="card flex items-center gap-3 p-4 hover:bg-primary-soft/40">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary" aria-hidden>
+            <CalendarRange size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">Weekly report</span>
+            <span className="block text-sm text-muted">Time played, skill trends and highlights</span>
+          </span>
+          <ArrowRight size={18} className="text-primary" aria-hidden />
+        </a>
+        <a href={href({ name: 'baseline' })} className="card flex items-center gap-3 p-4 hover:bg-primary-soft/40">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary" aria-hidden>
+            <ClipboardList size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">{progress.baseline ? 'Retake the fit test' : 'Take the 5-game fit test'}</span>
+            <span className="block text-sm text-muted">{progress.baseline ? `Last taken ${new Date(progress.baseline.at).toLocaleDateString()}` : 'Sets starting levels and your skill profile'}</span>
+          </span>
+          <ArrowRight size={18} className="text-primary" aria-hidden />
+        </a>
+      </div>
+
+      {progress.baseline && (
+        <section>
+          <SectionTitle>Skill profile: now vs fit test</SectionTitle>
+          <SkillProfile baseline={progress.baseline} now={profileScores(scores)} />
+        </section>
+      )}
 
       <section aria-label="Totals">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">

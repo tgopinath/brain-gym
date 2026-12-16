@@ -1,4 +1,4 @@
-import type { ProgressState } from '../types'
+import type { Baseline, ProgressState } from '../types'
 import { MAX_LEVEL } from './difficulty'
 import { ACHIEVEMENTS } from './achievements'
 import { gameById } from '../games/registry'
@@ -25,6 +25,8 @@ export interface AccountSnapshot {
   targetsFound: number
   unlocked: Record<string, number>
   achievements: string[]
+  /** Fit-test result, so the skill profile follows the player to other devices. */
+  baseline?: Baseline
 }
 
 /** Badges that become account trophies, with kid-friendly titles. */
@@ -72,6 +74,7 @@ const snapshot = (p: ProgressState): AccountSnapshot => ({
   targetsFound: p.targetsFound,
   unlocked: p.unlocked,
   achievements: Object.keys(p.achievements),
+  ...(p.baseline ? { baseline: p.baseline } : {}),
 })
 
 let timer: number | undefined
@@ -132,6 +135,11 @@ export function mergeSnapshot(p: ProgressState, d: AccountSnapshot): ProgressSta
       n.achievements[id] = Date.now()
       changed = true
     }
+  }
+  const b = d.baseline
+  if (b && typeof b.at === 'number' && b.scores && b.levels && (!n.baseline || b.at > n.baseline.at)) {
+    n.baseline = b
+    changed = true
   }
   return changed ? n : p
 }

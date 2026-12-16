@@ -268,7 +268,7 @@ function WordPuzzle({ diff, rng, paused, api }: GameProps) {
 export const wordPuzzle: GameDef = {
   id: 'word-scramble',
   category: 'puzzle',
-  skill: 'pattern',
+  skill: 'language',
   title: 'Word Scramble',
   emoji: '🔤',
   blurb: 'Unscramble the letters to find the hidden word.',

@@ -69,6 +69,7 @@ export function SettingsScreen() {
       </section>
 
       <section className="card divide-y divide-line px-5">
+        <Toggle id="s-adaptive" label="Auto level (adaptive difficulty)" desc="After each round the next one gets a level harder or easier, based on how your recent rounds went." checked={settings.adaptive} onChange={(v) => updateSettings({ adaptive: v })} icon={<span>🎚️</span>} />
         <Toggle id="s-motion" label="Reduce motion" desc="Turn off confetti and most animations. Also follows your device setting." checked={settings.reducedMotion} onChange={(v) => updateSettings({ reducedMotion: v })} icon={<span>🐢</span>} />
         <Toggle id="s-contrast" label="High contrast text" desc="Darker secondary text and borders." checked={settings.highContrast} onChange={(v) => updateSettings({ highContrast: v })} icon={<span>◐</span>} />
       </section>

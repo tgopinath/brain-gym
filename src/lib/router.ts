@@ -5,11 +5,13 @@ export type Route =
   | { name: 'home' }
   | { name: 'games' }
   | { name: 'category'; id: string }
-  | { name: 'play'; id: string; level?: number; daily?: boolean }
+  | { name: 'play'; id: string; level?: number; daily?: boolean; challenge?: { seed: number; vs: number; by: string } }
   | { name: 'stats' }
   | { name: 'rewards' }
   | { name: 'profile' }
   | { name: 'settings' }
+  | { name: 'baseline' }
+  | { name: 'report' }
 
 export function parse(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
@@ -18,8 +20,13 @@ export function parse(hash: string): Route {
   switch (parts[0]) {
     case 'games':
       return parts[1] ? { name: 'category', id: parts[1] } : { name: 'games' }
-    case 'play':
-      return { name: 'play', id: parts[1] ?? '', level: q.get('level') ? Number(q.get('level')) : undefined, daily: q.get('daily') === '1' }
+    case 'play': {
+      const seed = Number(q.get('seed'))
+      const vs = Number(q.get('vs'))
+      // A friend's challenge link: same seed (same puzzle), same level, their score to beat.
+      const challenge = q.get('seed') && Number.isFinite(seed) && Number.isFinite(vs) ? { seed: seed >>> 0, vs: Math.max(0, Math.round(vs)), by: (q.get('by') ?? 'A friend').slice(0, 20) } : undefined
+      return { name: 'play', id: parts[1] ?? '', level: q.get('level') ? Number(q.get('level')) : undefined, daily: q.get('daily') === '1', challenge }
+    }
     case 'stats':
       return { name: 'stats' }
     case 'rewards':
@@ -28,6 +35,10 @@ export function parse(hash: string): Route {
       return { name: 'profile' }
     case 'settings':
       return { name: 'settings' }
+    case 'baseline':
+      return { name: 'baseline' }
+    case 'report':
+      return { name: 'report' }
     default:
       return { name: 'home' }
   }
@@ -45,6 +56,11 @@ export function href(r: Route): string {
       const q = new URLSearchParams()
       if (r.level) q.set('level', String(r.level))
       if (r.daily) q.set('daily', '1')
+      if (r.challenge) {
+        q.set('seed', String(r.challenge.seed))
+        q.set('vs', String(r.challenge.vs))
+        q.set('by', r.challenge.by)
+      }
       const s = q.toString()
       return `#/play/${r.id}${s ? `?${s}` : ''}`
     }

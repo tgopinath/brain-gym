@@ -7,9 +7,22 @@ export type CategoryId =
   | 'spatial'
   | 'speed'
   | 'puzzle'
+  | 'language'
 
 /** Skill dimensions shown on the dashboard and analytics screens. */
-export type SkillId = 'memory' | 'attention' | 'logic' | 'pattern' | 'spatial' | 'speed'
+export type SkillId = 'memory' | 'attention' | 'logic' | 'pattern' | 'spatial' | 'speed' | 'language'
+
+/** The five skills of the first-run fit test and the skill profile. */
+export type ProfileSkill = 'memory' | 'focus' | 'logic' | 'speed' | 'language'
+
+/** Result of the 5-game fit test (a game-performance snapshot, not an IQ or clinical test). */
+export interface Baseline {
+  at: number
+  /** 0–100 per skill, from accuracy (and reaction time for speed) at the calibration level. */
+  scores: Record<ProfileSkill, number>
+  /** Starting level given to that skill's games. */
+  levels: Record<ProfileSkill, number>
+}
 
 export type AgeGroup = 'kids57' | 'kids810' | 'kids1112' | 'teen' | 'adult'
 export type DifficultyPref = 'easy' | 'normal' | 'hard'
@@ -29,6 +42,8 @@ export interface Settings {
   music: boolean
   reducedMotion: boolean
   highContrast: boolean
+  /** Adaptive difficulty: pick the next round's level from recent performance. */
+  adaptive: boolean
 }
 
 export interface GameResult {
@@ -79,6 +94,10 @@ export interface ProgressState {
   claimedMissions: string[]
   notifications: AppNotification[]
   targetsFound: number
+  /** First-run fit test result; undefined until taken (or skipped). */
+  baseline?: Baseline
+  /** Set when the player chose to skip the fit test, so it isn't offered on launch again. */
+  baselineSkipped?: boolean
 }
 
 export interface ProfileData {

@@ -1,6 +1,9 @@
 import type { GameResult, ProgressState } from '../types'
 import { computeStreak } from './dates'
 
+/** Number of training zones (kept here so the registry import stays one-way). */
+const ZONES = 9
+
 export interface AchievementDef {
   id: string
   title: string
@@ -35,7 +38,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'All-Rounder',
     description: 'Play a game in every category.',
     icon: '🌈',
-    progress: (p) => ({ value: new Set(p.history.map((r) => r.category)).size, goal: 8 }),
+    progress: (p) => ({ value: new Set(p.history.map((r) => r.category)).size, goal: ZONES }),
   },
   { id: 'level-5', title: 'Brain Master', description: 'Unlock level 5 in any game.', icon: '🏅', progress: (p) => ({ value: Math.max(0, ...Object.values(p.unlocked)), goal: 5 }) },
   { id: 'level-10', title: 'Grand Master', description: 'Reach level 10 in any game.', icon: '👑', progress: (p) => ({ value: Math.max(0, ...Object.values(p.unlocked)), goal: 10 }) },

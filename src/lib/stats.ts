@@ -15,7 +15,7 @@ export function skillOf(r: GameResult): SkillId | undefined {
 
 /** Rolling score per skill from the latest 10 results of that skill. Null = no data yet. */
 export function skillScores(history: GameResult[]): Record<SkillId, number | null> {
-  const out: Record<SkillId, number | null> = { memory: null, attention: null, logic: null, pattern: null, spatial: null, speed: null }
+  const out: Record<SkillId, number | null> = { memory: null, attention: null, logic: null, pattern: null, spatial: null, speed: null, language: null }
   for (const s of Object.keys(out) as SkillId[]) {
     const rs = history.filter((r) => skillOf(r) === s).slice(-10)
     if (rs.length) out[s] = Math.round(rs.reduce((a, r) => a + perf(r), 0) / rs.length)

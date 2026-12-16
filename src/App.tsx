@@ -14,6 +14,8 @@ import { Rewards } from './screens/Rewards'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { Stats } from './screens/Stats'
 import { Welcome } from './screens/Welcome'
+import { Baseline } from './screens/Baseline'
+import { Report } from './screens/Report'
 
 function Screens() {
   const route = useRoute()
@@ -42,7 +44,7 @@ function Screens() {
     case 'play': {
       const game = gameById(route.id)
       screen = game ? (
-        <GameShell key={`${route.id}-${route.level}-${route.daily}`} game={game} initialLevel={route.level} daily={!!route.daily} />
+        <GameShell key={`${route.id}-${route.level}-${route.daily}-${route.challenge?.seed ?? ''}`} game={game} initialLevel={route.level} daily={!!route.daily} challenge={route.challenge} />
       ) : (
         <Empty icon="🤔" title="Game not found" body="That game doesn’t exist." action={<a className="btn-primary" href={href({ name: 'games' })}>Browse games</a>} />
       )
@@ -59,6 +61,12 @@ function Screens() {
       break
     case 'settings':
       screen = <SettingsScreen />
+      break
+    case 'baseline':
+      screen = <Baseline />
+      break
+    case 'report':
+      screen = <Report />
       break
     default:
       screen = <Home />

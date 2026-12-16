@@ -29,8 +29,10 @@ const TITLES: Partial<Record<Route['name'], string>> = {
   profile: 'Profile',
   settings: 'Settings',
   play: 'Play',
+  baseline: 'Fit test',
+  report: 'Weekly report',
 }
-const TAB_OF: Partial<Record<Route['name'], string>> = { home: 'home', games: 'games', category: 'games', play: 'games', stats: 'stats', rewards: 'rewards', profile: 'profile' }
+const TAB_OF: Partial<Record<Route['name'], string>> = { home: 'home', games: 'games', category: 'games', play: 'games', stats: 'stats', report: 'stats', rewards: 'rewards', profile: 'profile' }
 
 let mode: 'android' | 'ios' | null = null
 let m3: Kit | null = null
@@ -85,11 +87,19 @@ export function initNative() {
 }
 
 function syncNative(route: Route) {
-  const playing = route.name === 'play'
+  const playing = route.name === 'play' || route.name === 'baseline'
   document.documentElement.classList.toggle('bg-playing', playing)
   const tab = TAB_OF[route.name]
   const title = TITLES[route.name] ?? 'Brain Gym'
-  const back = route.name === 'category' || route.name === 'play' ? '#/games' : route.name === 'settings' ? '#/' : null
+  const BACK: Partial<Record<Route['name'], [string, string]>> = {
+    category: ['#/games', 'Games'],
+    play: ['#/games', 'Games'],
+    settings: ['#/', 'Home'],
+    baseline: ['#/', 'Home'],
+    report: ['#/stats', 'Progress'],
+  }
+  const back = BACK[route.name]?.[0] ?? null
+  const backLabel = BACK[route.name]?.[1] ?? 'Back'
   if (mode === 'ios') {
     const K = window.KolamIOS!
     if (tab) K.tabBar.select(tab)
@@ -100,7 +110,7 @@ function syncNative(route: Route) {
     if (back)
       K.navBar.set({
         title,
-        back: { label: route.name === 'settings' ? 'Home' : 'Games', onClick: () => (history.length > 1 ? history.back() : (window.location.hash = back)) },
+        back: { label: backLabel, onClick: () => (history.length > 1 ? history.back() : (window.location.hash = back)) },
         actions: playing ? [] : actions,
       })
     else K.navBar.set({ title, large: true, actions })
