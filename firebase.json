@@ -1,0 +1,4 @@
+{
+  "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
+  "emulators": { "firestore": { "port": 8181 }, "database": { "port": 9101 }, "auth": { "port": 9199 }, "ui": { "enabled": false }, "hub": { "port": 4410 }, "logging": { "port": 4510 } }
+}

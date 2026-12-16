@@ -1,0 +1,49 @@
+rules_version = '2';
+// Firebase project gopinath-apps shares one Firestore database between several apps.
+// Only the block between the BRAIN GYM markers belongs to Brain Gym: when deploying, fetch the live
+// rules, replace just this block, and deploy the merged file. Never deploy this file as it is.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== BRAIN GYM (begin) =====
+    // bg_players/{pid}  one public leaderboard row per local profile that joined (nickname, emoji,
+    //                   friend code, the friends it added, total XP, XP this week, brain score).
+    //                   Owned by the anonymous Firebase user that created it.
+    // bg_codes/{code}   friend code -> pid, so friends add each other without sharing anything else.
+    function bgSignedIn() { return request.auth != null; }
+    function bgValidRow(d) {
+      return d.keys().hasOnly(['owner', 'name', 'avatar', 'code', 'friends', 'xp', 'weekXp', 'weekKey', 'brain', 'updatedAt'])
+        && d.keys().hasAll(['owner', 'name', 'avatar', 'code', 'friends', 'xp', 'weekXp', 'weekKey', 'brain', 'updatedAt'])
+        && d.owner == request.auth.uid
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 16 && !d.name.matches('.*[@<>].*')
+        && d.avatar is string && d.avatar.size() >= 1 && d.avatar.size() <= 8
+        && d.code is string && d.code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && d.friends is list && d.friends.size() <= 100
+        && d.xp is int && d.xp >= 0 && d.xp <= 10000000
+        && d.weekXp is int && d.weekXp >= 0 && d.weekXp <= 1000000
+        && d.weekKey is string && d.weekKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.brain is int && d.brain >= 0 && d.brain <= 100
+        && d.updatedAt == request.time;
+    }
+    match /bg_players/{pid} {
+      allow get, list: if true;
+      allow create: if bgSignedIn() && bgValidRow(request.resource.data)
+        && getAfter(/databases/$(database)/documents/bg_codes/$(request.resource.data.code)).data.pid == pid;
+      // Owner, code never change; total XP never goes down; weekly XP only goes down when the week changes.
+      allow update: if bgSignedIn() && resource.data.owner == request.auth.uid && bgValidRow(request.resource.data)
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.xp >= resource.data.xp
+        && (request.resource.data.weekKey != resource.data.weekKey || request.resource.data.weekXp >= resource.data.weekXp);
+      allow delete: if bgSignedIn() && resource.data.owner == request.auth.uid;
+    }
+    match /bg_codes/{code} {
+      allow get: if true;
+      allow create: if bgSignedIn() && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['pid', 'owner'])
+        && request.resource.data.owner == request.auth.uid && request.resource.data.pid is string;
+      allow delete: if bgSignedIn() && resource.data.owner == request.auth.uid;
+    }
+    // ===== BRAIN GYM (end) =====
+
+  }
+}

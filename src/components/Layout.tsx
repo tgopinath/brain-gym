@@ -10,7 +10,7 @@ import { Modal } from './ui'
 const NAV: { route: Route; label: string; icon: typeof Home; match: Route['name'][] }[] = [
   { route: { name: 'home' }, label: 'Home', icon: Home, match: ['home'] },
   { route: { name: 'games' }, label: 'Games', icon: Gamepad2, match: ['games', 'category'] },
-  { route: { name: 'stats' }, label: 'Progress', icon: LineChart, match: ['stats'] },
+  { route: { name: 'stats' }, label: 'Progress', icon: LineChart, match: ['stats', 'ranks'] },
   { route: { name: 'rewards' }, label: 'Rewards', icon: Trophy, match: ['rewards'] },
   { route: { name: 'profile' }, label: 'Profile', icon: User, match: ['profile'] },
 ]

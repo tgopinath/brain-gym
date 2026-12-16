@@ -12,6 +12,7 @@ export type Route =
   | { name: 'settings' }
   | { name: 'baseline' }
   | { name: 'report' }
+  | { name: 'ranks'; add?: string }
 
 export function parse(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
@@ -39,6 +40,11 @@ export function parse(hash: string): Route {
       return { name: 'baseline' }
     case 'report':
       return { name: 'report' }
+    case 'ranks': {
+      // A friend's invite link: #/ranks?add=CODE adds them once you have joined.
+      const add = (q.get('add') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)
+      return add ? { name: 'ranks', add } : { name: 'ranks' }
+    }
     default:
       return { name: 'home' }
   }

@@ -25,6 +25,7 @@ const { summarise } = await import('../src/lib/report')
 const { challengeLink } = await import('../src/lib/share')
 const { parse, href } = await import('../src/lib/router')
 const { mergeSnapshot } = await import('../src/lib/baniantree')
+const R = await import('../src/lib/ranks')
 type GameResult = import('../src/types').GameResult
 type ProgressState = import('../src/types').ProgressState
 type AgeGroup = import('../src/types').AgeGroup
@@ -217,5 +218,31 @@ ok(parse('#/play/x?seed=abc').name === 'play' && !(parse('#/play/x?seed=abc') as
 // ---- Cloud save keeps the fit test ----
 const merged = mergeSnapshot(empty(), { v: 1, xp: 0, coins: 0, targetsFound: 0, unlocked: {}, achievements: [], baseline: base })
 ok(merged.baseline?.at === base.at, 'cloud snapshot restores the fit test')
+
+// ---- Leaderboards (pure logic; rules are tested in the emulator by `npm run test:rules`) ----
+{
+  const now = new Date('2026-12-16T10:00:00') // a Wednesday
+  ok(R.weekKey(now) === '2026-12-14', 'week key is Monday')
+  ok(R.weekKey(new Date('2026-12-20T23:00:00')) === '2026-12-14' && R.weekKey(new Date('2026-12-21T00:30:00')) === '2026-12-21', 'week key rolls over Monday 00:00')
+  const p = empty()
+  p.xp = 500
+  p.history = [res('card-match', 3, 0.9, { at: new Date('2026-12-13T10:00').getTime(), xp: 40 }), res('card-match', 3, 0.9, { at: new Date('2026-12-15T10:00').getTime(), xp: 25 }), res('quick-math', 2, 0.8, { at: new Date('2026-12-16T09:00').getTime(), xp: 15 })]
+  const st = R.statsOf(p, now)
+  ok(st.xp === 500 && st.weekXp === 40 && st.weekKey === '2026-12-14', 'stats: total XP and this week only')
+  ok(Number.isInteger(st.brain) && st.brain >= 0 && st.brain <= 100, 'brain score is an int 0..100')
+  ok(R.statsOf({ ...empty(), xp: 99_999_999 }, now).xp === R.LIMITS.xp, 'XP clamped to the rules limit')
+  ok(R.cleanName('  Asha   K  ') === 'Asha K' && R.cleanName('me@mail.com') === 'memail.com' && R.cleanName('x'.repeat(30)).length === 16 && R.cleanName('<b>') === 'b', 'nickname cleaned')
+  ok([...Array(200)].every(() => R.isCode(R.newCode())), 'generated codes valid')
+  ok(!R.isCode('ABCDE1') && !R.isCode('abcdef') && !R.isCode('ABCDE') && R.isCode('XYZ234'), 'code validation matches the rules alphabet')
+  const row = (pid: string, name: string, xp: number, weekXp: number, wk: string, brain: number) => ({ pid, name, avatar: '🦊', code: 'AAAAAA', friends: [], xp, weekXp, weekKey: wk, brain })
+  const rows = [row('a', 'Asha', 300, 50, '2026-12-14', 70), row('b', 'Ben', 500, 90, '2026-12-07', 60), row('c', 'Cleo', 300, 50, '2026-12-14', 80)]
+  const byWeek = R.ranked(rows, 'weekXp', '2026-12-14')
+  ok(byWeek[0].row.pid === 'a' && byWeek[0].rank === 1 && byWeek[1].rank === 1 && byWeek[2].row.pid === 'b' && byWeek[2].value === 0 && byWeek[2].rank === 3, 'weekly ranks: ties share a rank, old weeks count 0')
+  ok(R.ranked(rows, 'xp')[0].row.pid === 'b' && R.ranked(rows, 'brain')[0].row.pid === 'c', 'all-time and brain ranks')
+  ok(R.inviteLink('XYZ234') === 'https://brain-gym-six.vercel.app/#/ranks?add=XYZ234', 'invite link')
+  const r2 = parse(R.inviteLink('xyz234').split('#')[1])
+  ok(r2.name === 'ranks' && r2.add === 'XYZ234', 'invite link parses (upper-cased)')
+  ok(parse('#/ranks').name === 'ranks' && !(parse('#/ranks') as { add?: string }).add, 'ranks route')
+}
 
 console.log(`selftest: ${checks} checks passed (${questions} generated word questions, ${GAMES.length} games, ${CATEGORIES.length} zones)`)

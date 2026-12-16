@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarRange, ClipboardList, Info } from 'lucide-react'
+import { ArrowRight, CalendarRange, ClipboardList, Info, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Area, AreaChart, CartesianGrid, PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Empty, SectionTitle } from '../components/ui'
@@ -104,6 +104,16 @@ export function Stats() {
           <span className="min-w-0 flex-1">
             <span className="block font-bold">{progress.baseline ? 'Retake the fit test' : 'Take the 5-game fit test'}</span>
             <span className="block text-sm text-muted">{progress.baseline ? `Last taken ${new Date(progress.baseline.at).toLocaleDateString()}` : 'Sets starting levels and your skill profile'}</span>
+          </span>
+          <ArrowRight size={18} className="text-primary" aria-hidden />
+        </a>
+        <a href={href({ name: 'ranks' })} className="card flex items-center gap-3 p-4 hover:bg-primary-soft/40 sm:col-span-2">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary" aria-hidden>
+            <Users size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">Leaderboards</span>
+            <span className="block text-sm text-muted">Compare XP and brain score with friends and everyone</span>
           </span>
           <ArrowRight size={18} className="text-primary" aria-hidden />
         </a>

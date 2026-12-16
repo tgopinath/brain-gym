@@ -16,6 +16,7 @@ import { Stats } from './screens/Stats'
 import { Welcome } from './screens/Welcome'
 import { Baseline } from './screens/Baseline'
 import { Report } from './screens/Report'
+import { Ranks } from './screens/Ranks'
 
 function Screens() {
   const route = useRoute()
@@ -67,6 +68,9 @@ function Screens() {
       break
     case 'report':
       screen = <Report />
+      break
+    case 'ranks':
+      screen = <Ranks add={route.add} />
       break
     default:
       screen = <Home />

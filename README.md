@@ -9,7 +9,8 @@ A playful brain-training web app: 9 training zones, 43 mini-games, 10 levels eac
 * **Fit test** (`#/baseline`, `src/lib/baseline.ts`): five short games on first run (memory, focus, logic, speed, language) at a calibration level. It sets each skill’s starting level (1–4, never lowering one already open) and shows a skill profile. Skippable, retake from Progress. It is a game-performance snapshot, not an IQ or clinical test, and the app says so.
 * **Personal coach** (`src/lib/coach.ts`, Home): a rule-based daily plan of 3 games for the 3 weakest skills (untrained skills count as weakest; the fit test fills gaps), at the adaptive start level, plus one short tip picked by simple rules. Same plan all day.
 * **Weekly report** (`#/report`, `src/lib/report.ts`): time played per day (this week vs the week before), games, accuracy and active days with week-on-week changes, highlights and a 6-week trend chart per skill. Browse back through earlier weeks; share the week as an image.
-* **Compare with friends**: a shareable score card (PNG drawn on a canvas, shared with the system share sheet or downloaded) and a “Challenge a friend” link that replays the same puzzle at the same level with your score to beat (`?seed=&vs=&by=`). Inside games.baniantreee.com the Baniantree account SDK also gets trophies for badges, XP as the best score, and a cloud save (progress and fit test, merged by max). There is no friends leaderboard yet: the SDK has no leaderboard API.
+* **Compare with friends**: a shareable score card (PNG drawn on a canvas, shared with the system share sheet or downloaded) and a “Challenge a friend” link that replays the same puzzle at the same level with your score to beat (`?seed=&vs=&by=`). Inside games.baniantreee.com the Baniantree account SDK also gets trophies for badges, XP as the best score, and a cloud save (progress and fit test, merged by max).
+* **Leaderboards** (`#/ranks`, Progress → Leaderboards; `src/lib/ranks.ts`, `src/lib/ranksCloud.ts`, `src/screens/Ranks.tsx`): opt-in per profile with a nickname (no email or real name). Each joined profile gets a 6-character friend code and an invite link (`#/ranks?add=CODE`). Two boards: **Friends** (you plus the people you added) and **Everyone** (top 50 plus your rank counted on the server), each for **XP this week** (resets Monday), **all-time XP** and **brain score**. Remove friends or leave the boards (deletes your row and code) at any time. Backend: Firebase project gopinath-apps, Firestore collections `bg_players` and `bg_codes`, anonymous sign-in; the Firebase code is code-split and loads only on this screen. Without the `VITE_FIREBASE_CONFIG` build variable (the web config as JSON) the screen says “not connected yet”.
 * No ads. No claims of scientific backing.
 
 ## Run
@@ -20,7 +21,15 @@ npm run dev      # http://localhost:5173
 npm run build    # type-check + production build into dist/
 npm test         # logic self-test: registry, word lists, 18k generated word questions, adaptive levels, fit test, coach, report, challenge links
 npm run lint
+npm run test:rules   # Firestore rules for the BRAIN GYM block, in the emulator (port 8181, needs Java 21+)
 ```
+
+### Leaderboard backend (not deployed by this repo)
+
+* `firestore.rules`: only the block between `BRAIN GYM (begin)` and `BRAIN GYM (end)` belongs to Brain Gym. The database is shared with other apps, so to deploy: fetch the live rules, replace only that block, deploy the merged file. Never deploy this file as it is.
+* `firestore.indexes.json`: one composite index on `bg_players` (`weekKey` asc, `weekXp` desc) for the weekly board.
+* Anonymous sign-in must be enabled in the project. Set `VITE_FIREBASE_CONFIG` (web app config JSON) in the Vercel project. `VITE_FIREBASE_EMULATOR=127.0.0.1` points a local build at the emulators (auth 9199, Firestore 8181).
+* Scores come from each player's device: the rules check types, ranges, ownership, that total XP never goes down and that weekly XP only drops when the week changes, but a determined cheater could still post a fake in-range score.
 
 ## Architecture
 
@@ -39,6 +48,8 @@ src/
     coach.ts               Rule-based daily plan (3 weakest skills) + tip
     report.ts              Weekly summaries and per-skill weekly trends
     share.ts               Canvas score cards, share sheet / download, challenge links
+    ranks.ts               Leaderboard logic: weekly key, posted stats, ranking, friend codes, invite links
+    ranksCloud.ts          Leaderboard backend (Firestore bg_players / bg_codes, anonymous auth), code-split
     baniantree.ts          Baniantree account SDK: trophies, best score, cloud save
     random.ts              Seeded RNG, shuffle/sample, anti-repeat helpers
     sound.ts               Synthesised sound effects + optional music (Web Audio, no files)
@@ -54,6 +65,7 @@ src/
     GameShell.tsx          Intro → countdown → play (timer, score, hints, pause) → results
     Home (coach plan), Games, Stats, Report, Baseline (fit test), Rewards, Profile, Settings, Welcome
 tools/selftest.ts          Logic self-test run by `npm test`
+tools/rules.test.mjs       Firestore rules test run by `npm run test:rules`
 ```
 
 ### Adding a game
