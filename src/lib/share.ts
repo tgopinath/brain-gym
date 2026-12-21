@@ -40,7 +40,7 @@ export function drawCard(canvas: HTMLCanvasElement, d: CardData) {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, W, H)
   ctx.globalAlpha = 0.12
-  ctx.font = '520px serif'
+  ctx.font = '520px "BT Emoji", serif'
   ctx.fillText('🧠', 560, 1250)
   ctx.globalAlpha = 1
 
@@ -54,7 +54,7 @@ export function drawCard(canvas: HTMLCanvasElement, d: CardData) {
   ctx.globalAlpha = 1
 
   // Player
-  ctx.font = '96px serif'
+  ctx.font = '96px "BT Emoji", serif'
   ctx.fillText(d.avatar, 80, 330)
   ctx.font = font(700, 64)
   ctx.fillText(d.name, 210, 300)

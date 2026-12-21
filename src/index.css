@@ -14,8 +14,8 @@
   --color-muted: #777a91;
   --color-line: #e7e4f5;
 
-  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
-  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-display: "BT Emoji", "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "BT Emoji", "Nunito", ui-rounded, system-ui, sans-serif;
 
   --shadow-soft: 0 6px 24px -8px rgb(76 56 180 / 0.18);
   --shadow-pop: 0 14px 40px -12px rgb(76 56 180 / 0.35);
@@ -26,7 +26,7 @@ html {
   overflow-x: clip;
   background: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: "BT Emoji", var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -54,7 +54,7 @@ body::before {
 html:is(.k-android, .k-ios) body::before { display: none; }
 
 h1, h2, h3, h4, .font-display {
-  font-family: var(--font-display);
+  font-family: "BT Emoji", var(--font-display);
   letter-spacing: -0.01em;
 }
 

@@ -335,13 +335,9 @@ function CategoryCard({ c, played }: { c: CategoryMeta; played: number }) {
       className="card group flex h-full flex-col overflow-hidden"
       aria-label={`${c.title}: ${c.description} ${count} games.`}
     >
-      <div className={`gloss relative grid h-32 place-items-center bg-gradient-to-br ${c.gradient}`}>
-        <div className="absolute top-3 left-3 size-16 rounded-full bg-white/15" aria-hidden />
-        <div className="absolute right-6 bottom-2 size-10 rounded-full bg-white/15" aria-hidden />
-        <motion.span className="relative text-6xl drop-shadow-lg" whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }} aria-hidden>
-          {c.emoji}
-        </motion.span>
-        <span className="chip absolute top-3 right-3 bg-white/25 text-white">{count} games</span>
+      <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${c.gradient}`}>
+        <img src={`/cards/${c.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_28%] transition duration-500 group-hover:scale-105" />
+                <span className="chip absolute top-3 right-3 bg-black/35 text-white backdrop-blur-sm">{count} games</span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-center justify-between gap-2">
