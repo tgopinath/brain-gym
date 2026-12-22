@@ -336,7 +336,7 @@ function CategoryCard({ c, played }: { c: CategoryMeta; played: number }) {
       aria-label={`${c.title}: ${c.description} ${count} games.`}
     >
       <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${c.gradient}`}>
-        <img src={`/cards/${c.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_28%] transition duration-500 group-hover:scale-105" />
+        <img src={`/cards/${c.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover:scale-105" />
                 <span className="chip absolute top-3 right-3 bg-black/35 text-white backdrop-blur-sm">{count} games</span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
