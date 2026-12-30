@@ -11,6 +11,7 @@ import { GAMES, gameById } from '../games/registry'
 import { applyBaseline } from '../lib/baseline'
 import { setMusic, setSound } from '../lib/sound'
 import { btCheck, btLoad, btSave, mergeSnapshot, type AccountSnapshot } from '../lib/baniantree'
+import { lbProgress } from '../lib/globalBoards'
 
 export const DEFAULT_SETTINGS: Settings = { sound: true, volume: 0.6, music: false, reducedMotion: false, highContrast: false, adaptive: true }
 
@@ -119,6 +120,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!active) return
     if (bt?.embedded && btLinked.current !== active.profile.id) return
     btCheck(active.progress)
+    lbProgress(active.progress) // global leaderboards (src/lib/globalBoards.ts)
     if (bt?.embedded) btSave(active.progress)
   }, [active, bt])
 

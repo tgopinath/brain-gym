@@ -31,6 +31,7 @@ import { perf } from '../lib/stats'
 import type { GameApi, GameDef } from '../games/types'
 import { celebrate } from '../lib/confetti'
 import { dailySeed } from '../lib/daily'
+import { lbRound } from '../lib/globalBoards'
 import { formatDuration } from '../lib/dates'
 import { getDifficulty, levelName, MAX_LEVEL, passAccuracy } from '../lib/difficulty'
 import { mulberry32 } from '../lib/random'
@@ -187,6 +188,7 @@ export function GameShell({ game, initialLevel, daily, challenge }: { game: Game
             onRestart={() => start()}
             onFinish={(o) => {
               const res = recordResult({ ...o, gameId: game.id, level, daily })
+              lbRound(res.result)
               setOutcome(res)
               if (adaptive) setAdvice(advise([...progress.history, res.result], game.id, level, res.unlockedLevel ?? unlocked))
               setPhase('result')

@@ -26,6 +26,7 @@ const { challengeLink } = await import('../src/lib/share')
 const { parse, href } = await import('../src/lib/router')
 const { mergeSnapshot } = await import('../src/lib/baniantree')
 const R = await import('../src/lib/ranks')
+const GB = await import('../src/lib/globalBoards')
 type GameResult = import('../src/types').GameResult
 type ProgressState = import('../src/types').ProgressState
 type AgeGroup = import('../src/types').AgeGroup
@@ -243,6 +244,34 @@ ok(merged.baseline?.at === base.at, 'cloud snapshot restores the fit test')
   const r2 = parse(R.inviteLink('xyz234').split('#')[1])
   ok(r2.name === 'ranks' && r2.add === 'XYZ234', 'invite link parses (upper-cased)')
   ok(parse('#/ranks').name === 'ranks' && !(parse('#/ranks') as { add?: string }).add, 'ranks route')
+}
+
+// ---- Everyone boards (shared Baniantree leaderboards; caps must match boards.json on the games site) ----
+{
+  const now = new Date('2026-12-16T10:00:00') // a Wednesday
+  ok(GB.BOARDS.map((b) => b.id).join() === 'brain-xp,brain-score,brain-reaction', 'global boards: ids')
+  ok(GB.BOARD_BY_ID['brain-xp'].max === 10_000_000 && GB.BOARD_BY_ID['brain-score'].max === 100 && GB.BOARD_BY_ID['brain-reaction'].min === 100, 'global boards: caps')
+  const p = empty()
+  p.xp = 500
+  p.history = [
+    res('card-match', 3, 0.9, { at: new Date('2026-12-13T10:00').getTime(), xp: 40 }), // last week
+    res('card-match', 3, 0.9, { at: new Date('2026-12-15T10:00').getTime(), xp: 25 }), // Tuesday
+    res('quick-math', 2, 0.8, { at: new Date('2026-12-16T09:00').getTime(), xp: 15 }), // today
+  ]
+  const posts = GB.progressPosts(p, now)
+  const find = (board: string, period?: string) => posts.find((x) => x.board === board && (period ? x.opts?.periods?.[0] === period : true))
+  ok(find('brain-xp', 'all')?.value === 500, 'global boards: total XP posts to all time only')
+  ok(find('brain-xp', 'week')?.value === 40, 'global boards: this week’s XP posts to the week')
+  ok(find('brain-xp', 'day')?.value === 15 && GB.dayXp(p, now) === 15, 'global boards: today’s XP posts to the day')
+  const brain = R.statsOf(p, now).brain
+  ok(brain >= 1 ? find('brain-score')?.value === brain && !find('brain-score')?.opts : !find('brain-score'), 'global boards: brain score posts when 1..100')
+  ok(GB.progressPosts(empty(), now).length === 0, 'global boards: a new profile posts nothing')
+  ok(GB.progressPosts({ ...empty(), xp: 99_999_999 }, now).find((x) => x.opts?.periods?.[0] === 'all')?.value === 10_000_000, 'global boards: XP clamped to the cap')
+  ok(GB.roundPosts({ gameId: 'reaction-test', bestReactionMs: 231.4 })[0]?.value === 231 && GB.roundPosts({ gameId: 'reaction-test', bestReactionMs: 231 })[0].board === 'brain-reaction', 'global boards: Reaction Test posts its fastest tap')
+  ok(GB.roundPosts({ gameId: 'reaction-test', bestReactionMs: 80 }).length === 0 && GB.roundPosts({ gameId: 'reaction-test', bestReactionMs: 9000 }).length === 0, 'global boards: reaction outside 100–5,000 ms is not posted')
+  ok(GB.roundPosts({ gameId: 'reaction-test' }).length === 0 && GB.roundPosts({ gameId: 'quick-math', bestReactionMs: 300 }).length === 0, 'global boards: other games post no reaction time')
+  ok(gameById(GB.REACTION_GAME)?.id === 'reaction-test', 'global boards: the reaction game exists')
+  ok(GB.formatValue('brain-reaction', 231) === '231 ms' && GB.formatValue('brain-xp', 1500) === `${(1500).toLocaleString()} XP`, 'global boards: values formatted')
 }
 
 console.log(`selftest: ${checks} checks passed (${questions} generated word questions, ${GAMES.length} games, ${CATEGORIES.length} zones)`)
