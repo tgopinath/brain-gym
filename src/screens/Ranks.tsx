@@ -193,7 +193,7 @@ export function Ranks({ add }: { add?: string }) {
       ) : state === 'off' ? (
         <div className="card">
           <Empty
-            icon="👫"
+            icon="🤝"
             title="Friends boards aren’t switched on yet"
             body="Comparing with friends by code needs Brain Gym’s own leaderboard server, which isn’t set up for this copy. The Everyone boards work now, and you can still challenge friends from any result screen."
           />

@@ -116,19 +116,21 @@ export function GlobalBoards({ progress, avatar }: { progress: ProgressState; av
           </>
         )}
       </p>
-      <div className="flex gap-2 overflow-x-auto" role="tablist" aria-label="Board">
-        {BOARDS.map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            aria-selected={board === x.id}
-            onClick={() => setBoard(x.id)}
-            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-bold ${board === x.id ? 'bg-ink text-white' : 'bg-white text-muted shadow-soft'}`}
-          >
-            {x.label}
-          </button>
-        ))}
-        <button className="ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-soft" onClick={() => void load()} aria-label="Refresh">
+      <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="tablist" aria-label="Board">
+          {BOARDS.map((x) => (
+            <button
+              key={x.id}
+              role="tab"
+              aria-selected={board === x.id}
+              onClick={() => setBoard(x.id)}
+              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-bold ${board === x.id ? 'bg-ink text-white' : 'bg-white text-muted shadow-soft'}`}
+            >
+              {x.label}
+            </button>
+          ))}
+        </div>
+        <button className="grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-soft" onClick={() => void load()} aria-label="Refresh">
           <RefreshCw size={16} />
         </button>
       </div>
