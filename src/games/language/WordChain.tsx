@@ -55,11 +55,11 @@ export function gen(diff: Difficulty, rng: Rng): QuizQuestion {
         <span className="flex flex-wrap items-center justify-center gap-2">
           {chain.map((w, i) => (
             <span key={w} className="flex items-center gap-2">
-              <span className="rounded-xl bg-primary-soft px-3 py-1">
+              <span translate="no" className="rounded-xl bg-primary-soft px-3 py-1">
                 {i === chain.length - 1 ? (
                   <>
                     {w.slice(0, -1)}
-                    <span className="text-primary underline decoration-4 underline-offset-4">{lastOf(w)}</span>
+                    <span translate="no" className="text-primary underline decoration-4 underline-offset-4">{lastOf(w)}</span>
                   </>
                 ) : (
                   w
@@ -93,5 +93,5 @@ export const wordChain: GameDef = {
   instructions: ['Read the chain of words.', 'The next word must start with the last letter of the final word.', 'Tap the word that keeps the chain going.', 'Higher levels show longer chains and sneaky look-alikes.'],
   kidInstructions: ['Look at the last letter.', 'Find a word that starts with it.', 'Tap it!'],
   timeLimit: (d) => Math.round(75 * d.time),
-  component: createQuizGame('word-chain', { rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
+  component: createQuizGame('word-chain', { words: true, rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
 }

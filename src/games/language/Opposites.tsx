@@ -16,7 +16,7 @@ export function gen(diff: Difficulty, rng: Rng): QuizQuestion {
     key: q.prompt,
     prompt: (
       <span>
-        What is the opposite of <span className="text-primary uppercase">{q.prompt}</span>?
+        What is the opposite of <span translate="no" className="text-primary uppercase">{q.prompt}</span>?
       </span>
     ),
     promptAria: `What is the opposite of ${q.prompt}?`,
@@ -37,5 +37,5 @@ export const opposites: GameDef = {
   instructions: ['A word appears at the top.', 'Tap its opposite (antonym).', 'Higher levels add harder words and a same-meaning trap.'],
   kidInstructions: ['Read the word.', 'Find the opposite. Hot → cold!', 'Tap it!'],
   timeLimit: (d) => Math.round(70 * d.time),
-  component: createQuizGame('opposites', { rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
+  component: createQuizGame('opposites', { words: true, rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
 }

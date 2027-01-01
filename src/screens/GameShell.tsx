@@ -137,7 +137,7 @@ export function GameShell({ game, initialLevel, daily, challenge }: { game: Game
                   {adaptive && (
                     <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-bold text-primary">
                       <Sparkles size={14} aria-hidden /> Auto level on
-                      {form.accuracy !== null && <span className="text-muted">· recent form {Math.round(form.accuracy * 100)}% over {form.recent.length} game{form.recent.length > 1 ? 's' : ''}</span>}
+                      {form.accuracy !== null && <span className="text-muted">{`· recent form ${Math.round(form.accuracy * 100)}% over ${form.recent.length} ${form.recent.length > 1 ? 'games' : 'game'}`}</span>}
                     </p>
                   )}
                 </div>
@@ -684,7 +684,7 @@ function Result({
         )}
         {onAdvice && !daily ? (
           <button type="button" className="btn-primary flex-1" onClick={onAdvice} autoFocus>
-            {advice!.dir === 'same' ? 'Play again' : 'Next round'} · Lv {advice!.level} <ArrowRight size={18} />
+            {advice!.dir === 'same' ? 'Play again' : 'Next round'} <span>{`· Lv ${advice!.level}`}</span> <ArrowRight size={18} />
           </button>
         ) : onNext && !daily ? (
           <button type="button" className="btn-primary flex-1" onClick={onNext} autoFocus>

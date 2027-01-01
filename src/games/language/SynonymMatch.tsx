@@ -16,7 +16,7 @@ export function gen(diff: Difficulty, rng: Rng): QuizQuestion {
     key: `${q.prompt}`,
     prompt: (
       <span>
-        Which word means the same as <span className="text-primary uppercase">{q.prompt}</span>?
+        Which word means the same as <span translate="no" className="text-primary uppercase">{q.prompt}</span>?
       </span>
     ),
     promptAria: `Which word means the same as ${q.prompt}?`,
@@ -37,5 +37,5 @@ export const synonymMatch: GameDef = {
   instructions: ['A word appears at the top.', 'Tap the word that means the same (a synonym).', 'Watch out: higher levels slip in the opposite word as a trap.'],
   kidInstructions: ['Read the big word.', 'Find a word that means the same.', 'Tap it!'],
   timeLimit: (d) => Math.round(70 * d.time),
-  component: createQuizGame('synonym-match', { rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
+  component: createQuizGame('synonym-match', { words: true, rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
 }

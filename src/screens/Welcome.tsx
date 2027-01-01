@@ -17,7 +17,7 @@ export function Welcome() {
             🧠
           </span>
           <span className="font-display text-3xl font-bold">
-            Brain<span className="text-primary">Gym</span>
+            <span translate="no">Brain<span className="text-primary">Gym</span></span>
           </span>
         </div>
         <h1 className="text-4xl leading-tight font-bold sm:text-5xl">

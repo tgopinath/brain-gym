@@ -36,6 +36,8 @@ export interface QuizConfig {
   points?: (diff: Difficulty) => number
   /** Always pause on the explanation (logic questions); otherwise auto-advance after feedback. */
   explain?: boolean
+  /** The options are English words the player is learning: the language switcher leaves them as they are. */
+  words?: boolean
 }
 
 /** Remember recent question keys across plays within the session. */
@@ -160,7 +162,7 @@ export function createQuizGame(gameKey: string, cfg: QuizConfig) {
                     } ${state === 'dim' ? 'opacity-50' : ''}`}
                   >
                     <span className="sr-only">Option {i + 1}: </span>
-                    {o.label}
+                    {cfg.words ? <span translate="no">{o.label}</span> : o.label}
                     {state === 'right' && (
                       <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-success text-white">
                         <Check size={16} strokeWidth={3} />

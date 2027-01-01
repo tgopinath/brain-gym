@@ -22,7 +22,7 @@ export function Logo() {
         🧠
       </span>
       <span className="hidden font-display text-xl font-bold sm:inline">
-        Brain<span className="text-primary">Gym</span>
+        <span translate="no">Brain<span className="text-primary">Gym</span></span>
       </span>
     </a>
   )

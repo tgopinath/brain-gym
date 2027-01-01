@@ -27,7 +27,7 @@ export function gen(diff: Difficulty, rng: Rng): QuizQuestion {
     key: prompt,
     prompt: (
       <span>
-        Which word rhymes with <span className="text-primary uppercase">{prompt}</span>?
+        Which word rhymes with <span translate="no" className="text-primary uppercase">{prompt}</span>?
       </span>
     ),
     promptAria: `Which word rhymes with ${prompt}?`,
@@ -48,5 +48,5 @@ export const rhymeTime: GameDef = {
   instructions: ['A word appears at the top.', 'Tap the word that rhymes with it.', 'Top levels mix spellings (blue / through) and add look-alike traps (bear / near).'],
   kidInstructions: ['Say the word out loud.', 'Find a word that sounds the same at the end.', 'Tap it!'],
   timeLimit: (d) => Math.round(70 * d.time),
-  component: createQuizGame('rhyme-time', { rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
+  component: createQuizGame('rhyme-time', { words: true, rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
 }

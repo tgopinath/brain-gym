@@ -38,5 +38,5 @@ export const oddWordOut: GameDef = {
   instructions: ['Read every word first.', 'Most of them belong to one group.', 'Tap the one that doesn’t belong.', 'Higher levels use groups that are close cousins, like fruit and vegetables.'],
   kidInstructions: ['Read the words.', 'One word is not like the others.', 'Tap it!'],
   timeLimit: (d) => Math.round(75 * d.time),
-  component: createQuizGame('odd-word-out', { rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
+  component: createQuizGame('odd-word-out', { words: true, rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
 }

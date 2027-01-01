@@ -260,10 +260,10 @@ function CoachCard() {
         <h2 id="coach-h" className="flex items-center gap-2 text-xl font-semibold">
           <Compass size={22} className="text-primary" aria-hidden /> Your coach’s plan
         </h2>
-        <span className="chip bg-bg py-1.5 text-sm">{done}/3 done today</span>
+        <span className="chip bg-bg py-1.5 text-sm">{`${done}/3 done today`}</span>
       </div>
       <p className="text-sm text-muted">
-        Three games for your {plan.items.length === 3 ? 'three lowest' : 'lowest'} skills today: <strong className="text-ink">{plan.items.map((i) => i.skill.label).join(', ')}</strong>.
+        Three games for your {plan.items.length === 3 ? 'three lowest' : 'lowest'} skills today: <strong className="text-ink">{plan.items.map((i, n) => <span key={i.skill.id}>{n > 0 && ', '}<span>{i.skill.label}</span></span>)}</strong>.
       </p>
       <ul className="grid gap-2 sm:grid-cols-3">
         {plan.items.map((it) => {

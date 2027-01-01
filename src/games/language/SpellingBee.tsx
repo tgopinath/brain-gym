@@ -66,5 +66,5 @@ export const spellingBee: GameDef = {
   instructions: ['Read the clue: it tells you what kind of word it is.', 'Tap the one spelled correctly.', 'Higher levels use longer words and sneakier mistakes.'],
   kidInstructions: ['Read the clue.', 'Find the word spelled the right way.', 'Tap it!'],
   timeLimit: (d) => Math.round(70 * d.time),
-  component: createQuizGame('spelling-bee', { rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
+  component: createQuizGame('spelling-bee', { words: true, rounds: (d) => 8 + Math.min(4, Math.floor(d.d / 3)), generate: gen }),
 }
